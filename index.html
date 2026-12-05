@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Transcripts</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎙️</text></svg>">
+<style>
+@font-face {font-family: "Source Sans"; src: url("fonts/SourceSans-Upright.woff2") format("woff2");
+            font-weight: 200 900; font-style: normal; font-display: swap;}
+:root {--bg: #FBFBFA; --text: #1F2933; --accent: #2B4C7E;}
+* {box-sizing: border-box;}
+html {-webkit-text-size-adjust: 100%;}
+body {margin: 0; background: var(--bg); color: var(--text); font-family: "Source Sans", "Source Sans Pro", "Source Sans 3", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;}
+.page {max-width: 780px; margin: 0 auto; padding: 2rem 1rem 3rem;}
+p {margin: 0;}
+.app-title {font-size: 1.6rem; font-weight: 650; letter-spacing: -0.01em; margin: 0; line-height: 1.2; padding: .5rem 0 1rem;}
+.app-sub {color: #6B7280; font-size: .82rem; margin: -0.85rem 0 1rem 0;}
+.bar {display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;}
+.caption {font-size: .82rem; color: rgba(31,41,51,.6);}
+.admin {border: none; background: transparent; color: #6B7280; font: inherit; font-size: .82rem; padding: .2rem 0 .2rem .5rem;
+        text-decoration: none; white-space: nowrap; cursor: pointer;}
+.admin:hover {color: var(--accent);}
+.sumline {font-size: .95rem; color: #374151; margin: .2rem 0 1rem 0;}
+.card {border: 1px solid rgba(31,41,51,.2); border-radius: .5rem; padding: calc(1rem - 1px); margin-bottom: 1.5rem; background: transparent;}
+.ch-name {font-size: 1.1rem; font-weight: 600; margin: .4rem 0 .25rem 0; line-height: 1.35;}
+.ch-sub {color: #6B7280; font-size: .95rem; margin: .2rem 0 .35rem 0; line-height: 1.5;}
+.pill {display: inline-block; font-size: .78rem; font-weight: 600; padding: .08rem .55rem; border-radius: 999px; margin-left: .5rem; vertical-align: middle;}
+.p-ok {background: #E6F2EA; color: #1E6B3A;}
+.p-run {background: #E4ECF7; color: #2B4C7E;}
+.p-warn {background: #FDF0DC; color: #8A5300;}
+.p-mute {background: #ECEDEF; color: #4B5563;}
+.facts {display: flex; flex-wrap: wrap; gap: 1rem 1.8rem; margin: .5rem 0 .4rem 0;}
+.facts.rule {border-top: 1px solid #ECEDEF; margin-top: .9rem; padding-top: .95rem;}
+.f {display: flex; flex-direction: column; min-width: 7.5rem;}
+.fl {font-size: .82rem; color: #8A909A; line-height: 1.3; margin-bottom: .15rem;}
+.fv {font-size: .95rem; font-weight: 500; color: #1F2933; line-height: 1.5;}
+.links {margin-top: .45rem; font-size: .95rem; line-height: 1.6;}
+.links a {color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; padding: .3rem 0;}
+.links a:hover {color: #1B3358;}
+.links .sep {color: #9CA3AF; margin: 0 .55rem;}
+.info {background: rgba(28,131,225,.1); color: #004280; border-radius: .5rem; padding: 1rem; font-size: .95rem;}
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="app-title">YouTube Transcripts</p>
+  <p class="app-sub">Automatic updates of the transcript Sheets</p>
+  <div class="bar">
+    <span class="caption" id="now">Paris time</span>
+    <a class="admin" href="https://sunnavoice.streamlit.app/" rel="noopener">Admin</a>
+  </div>
+  <div id="app"></div>
+</div>
+<script>
+"use strict";
+var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var DAYS = {lun:0, mar:1, mer:2, jeu:3, ven:4, sam:5, dim:6};
+var WEEK_EN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+var LATE_HOURS = 12;
+
+function esc(s) {return String(s).replace(/[&<>"']/g, function (c) {return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function pad(n) {return (n < 10 ? "0" : "") + n;}
+function strip(s) {return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");}
+
+// "Paris wall clock" as a pseudo-UTC number: stored timestamps are Paris times, so both are comparable.
+function parisNow(date) {
+  var parts = new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Paris", hourCycle: "h23", year: "numeric",
+    month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"}).formatToParts(date || new Date());
+  var g = {}; parts.forEach(function (p) {g[p.type] = +p.value;});
+  return Date.UTC(g.year, g.month - 1, g.day, g.hour, g.minute);
+}
+function parseTs(v) {
+  var m = String(v || "").trim().match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null;
+}
+function dayNum(ms) {return Math.floor(ms / 86400000);}
+function hhmm(ms) {var d = new Date(ms); return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());}
+
+function fmtWhen(ms, now) {
+  if (ms === null) return "\u2014";
+  var d = dayNum(ms) - dayNum(now), t = hhmm(ms);
+  if (d === 0) return "Today " + t;
+  if (d === -1) return "Yesterday " + t;
+  if (d === 1) return "Tomorrow " + t;
+  var x = new Date(ms);
+  return pad(x.getUTCDate()) + " " + MON[x.getUTCMonth()] + " " + t;
+}
+function fmtDay(v) {
+  var m = String(v || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(v || "") || "\u2014";
+  return m[3] + " " + MON[+m[2] - 1] + " " + m[1];
+}
+function digits(v) {return String(v || "").replace(/\D/g, "");}
+function fmtInt(v) {var d = digits(v); return d ? Number(d).toLocaleString("en-US") : "\u2014";}
+
+function parseTime(v) {
+  var m = String(v || "").match(/(\d{1,2})\s*[:hH]\s*(\d{2})?/);
+  if (!m) return [6, 0];
+  return [Math.min(+m[1], 23), Math.min(+(m[2] || 0), 59)];
+}
+function parseDays(v) {
+  var set = {};
+  strip(v).toLowerCase().split(/[,\s;\/]+/).forEach(function (t) {
+    var k = t.slice(0, 3); if (Object.prototype.hasOwnProperty.call(DAYS, k)) set[DAYS[k]] = true;
+  });
+  var out = Object.keys(set).map(Number).sort(function (a, b) {return a - b;});
+  return out.length ? out : [0, 1, 2, 3, 4, 5, 6];
+}
+function describeSchedule(c) {
+  var t = parseTime(c.heure), h = pad(t[0]) + ":" + pad(t[1]);
+  if (c.frequence === "heures") return "Update: every " + (c.n_heures || 24) + " h";
+  if (c.frequence === "hebdomadaire")
+    return "Update: every " + parseDays(c.jours).map(function (d) {return WEEK_EN[d];}).join(", ") + " at " + h;
+  return "Update: every day at " + h;
+}
+function isRunning(c) {return String(c.statut).indexOf("En cours") === 0;}
+function isFailed(c) {return String(c.statut).indexOf("\u00c9chec") === 0;}
+function isLate(c, now) {
+  if (!c.actif || isRunning(c) || isFailed(c)) return false;
+  var nxt = parseTs(c.prochaine);
+  return nxt !== null && (now - nxt) > LATE_HOURS * 3600000;
+}
+function publicPill(c, now) {
+  if (isRunning(c)) return ["Updating", "p-run"];
+  if (isFailed(c) || isLate(c, now) || String(c.statut).indexOf("Partiel") === 0) return ["Delayed", "p-warn"];
+  if (!c.actif) return ["Paused", "p-mute"];
+  if (String(c.statut).indexOf("OK") === 0) return ["OK", "p-ok"];
+  return ["Not started", "p-mute"];
+}
+function facts(items, rule) {
+  return '<div class="facts' + (rule ? " rule" : "") + '">' + items.map(function (kv) {
+    return '<div class="f"><span class="fl">' + esc(kv[0]) + '</span><span class="fv">' + esc(kv[1]) + "</span></div>";
+  }).join("") + "</div>";
+}
+function links(c) {
+  var out = [];
+  if (/^https?:\/\//.test(c.youtube)) out.push('<a href="' + esc(c.youtube) + '" target="_blank" rel="noopener">YouTube \u2197</a>');
+  if (c.sheet_id) out.push('<a href="https://docs.google.com/spreadsheets/d/' + esc(c.sheet_id) + '/edit" target="_blank" rel="noopener">Output file \u2197</a>');
+  return '<div class="links">' + out.join('<span class="sep">\u00b7</span>') + "</div>";
+}
+function card(c, now) {
+  var pill = publicPill(c, now), nxt = parseTs(c.prochaine);
+  return '<div class="card"><p class="ch-name">' + esc(c.name) + '<span class="pill ' + pill[1] + '">' + pill[0] + "</span></p>" +
+    '<p class="ch-sub">' + describeSchedule(c) + "</p>" + links(c) +
+    facts([
+      ["Last update", fmtWhen(parseTs(c.derniere), now)],
+      ["Next update", c.actif && nxt !== null ? fmtWhen(nxt, now) : (c.actif ? "\u2014" : "Paused")],
+      ["Latest video", c.recente ? fmtDay(c.recente) : "\u2014"],
+      ["Videos", fmtInt(c.total)]
+    ], true) + "</div>";
+}
+function render(data, nowMs) {
+  var chans = data.channels || [], total = 0;
+  chans.forEach(function (c) {total += Number(digits(c.total) || 0);});
+  var html = '<p class="sumline"><b>' + chans.length + "</b> channels &nbsp;\u00b7&nbsp; " + total.toLocaleString("en-US") + " videos</p>";
+  if (!chans.length) html += '<div class="info">No channels yet.</div>';
+  chans.forEach(function (c) {html += card(c, nowMs);});
+  return html;
+}
+function captionText(nowMs, generated) {
+  var d = new Date(nowMs), txt = "Paris time \u00b7 " + pad(d.getUTCDate()) + " " + MON[d.getUTCMonth()] + " " + d.getUTCFullYear() + ", " + hhmm(nowMs);
+  var g = parseTs(generated);
+  if (g !== null && nowMs - g > 36 * 3600000) txt += " \u00b7 data from " + fmtWhen(g, nowMs);
+  return txt;
+}
+if (typeof document !== "undefined") {
+  fetch("status.json?" + Date.now(), {cache: "no-store"}).then(function (r) {
+    if (!r.ok) throw new Error(r.status); return r.json();
+  }).then(function (data) {
+    var now = parisNow();
+    document.getElementById("now").textContent = captionText(now, data.generated);
+    document.getElementById("app").innerHTML = render(data, now);
+  }).catch(function () {
+    document.getElementById("now").textContent = captionText(parisNow(), "");
+    document.getElementById("app").innerHTML = '<div class="info">Temporarily unavailable. Please try again in a few minutes.</div>';
+  });
+}
+if (typeof module !== "undefined") {module.exports = {render: render, parisNow: parisNow, captionText: captionText};}
+</script>
+</body>
+</html>
