@@ -6,25 +6,27 @@
 <title>YouTube Transcripts</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎙️</text></svg>">
 <style>
-@font-face {font-family: "Source Sans"; src: url("fonts/SourceSans-Upright.woff2") format("woff2");
+@font-face {font-family: "Source Sans"; src: url("https://sunnavoice.github.io/fonts/SourceSans-Upright.woff2") format("woff2");
             font-weight: 200 900; font-style: normal; font-display: swap;}
 :root {--bg: #FBFBFA; --text: #1F2933; --accent: #2B4C7E;}
 * {box-sizing: border-box;}
 html {-webkit-text-size-adjust: 100%;}
+/* Same scrollbar rule as Streamlit's global stylesheet. */
+@supports (scrollbar-color: transparent transparent) {* {scrollbar-width: thin; scrollbar-color: transparent transparent;} *:hover {scrollbar-color: rgba(31,41,51,.4) transparent;}}
 body {margin: 0; background: var(--bg); color: var(--text); font-family: "Source Sans", "Source Sans Pro", "Source Sans 3", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;}
 .page {max-width: 780px; margin: 0 auto; padding: 2rem 1rem 3rem;}
 p {margin: 0;}
 .app-title {font-size: 1.6rem; font-weight: 650; letter-spacing: -0.01em; margin: 0; line-height: 1.2; padding: .5rem 0 1rem;}
-.app-sub {color: #6B7280; font-size: .82rem; margin: -0.85rem 0 1rem 0;}
-.bar {display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;}
+.app-sub {color: #6B7280; font-size: .82rem; margin: -0.66rem 0 1.06rem 0;}
+.bar {display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.125rem;}
 .caption {font-size: .82rem; color: rgba(31,41,51,.6);}
 .admin {border: none; background: transparent; color: #6B7280; font: inherit; font-size: .82rem; padding: .2rem 0 .2rem .5rem;
         text-decoration: none; white-space: nowrap; cursor: pointer;}
 .admin:hover {color: var(--accent);}
-.sumline {font-size: .95rem; color: #374151; margin: .2rem 0 1rem 0;}
+.sumline {font-size: .95rem; color: #374151; margin: .2rem 0 .875rem 0;}
 .card {border: 1px solid rgba(31,41,51,.2); border-radius: .5rem; padding: calc(1rem - 1px); margin-bottom: 1.5rem; background: transparent;}
-.ch-name {font-size: 1.1rem; font-weight: 600; margin: .4rem 0 .25rem 0; line-height: 1.35;}
+.ch-name {font-size: 1.1rem; font-weight: 600; margin: 0 0 .25rem 0; line-height: 1.35;}
 .ch-sub {color: #6B7280; font-size: .95rem; margin: .2rem 0 .35rem 0; line-height: 1.5;}
 .pill {display: inline-block; font-size: .78rem; font-weight: 600; padding: .08rem .55rem; border-radius: 999px; margin-left: .5rem; vertical-align: middle;}
 .p-ok {background: #E6F2EA; color: #1E6B3A;}
@@ -49,7 +51,7 @@ p {margin: 0;}
   <p class="app-sub">Automatic updates of the transcript Sheets</p>
   <div class="bar">
     <span class="caption" id="now">Paris time</span>
-    <a class="admin" href="https://sunnavoice.streamlit.app/" rel="noopener">Admin</a>
+    <a class="admin" href="https://sunnavoice.streamlit.app/?admin=1" target="_blank" rel="noopener">Admin</a>
   </div>
   <div id="app"></div>
 </div>
@@ -165,17 +167,29 @@ function captionText(nowMs, generated) {
   if (g !== null && nowMs - g > 36 * 3600000) txt += " \u00b7 data from " + fmtWhen(g, nowMs);
   return txt;
 }
+function fitFrame() {
+  try {   // inside the Streamlit iframe: grow the frame to the page height (no inner scrollbar)
+    if (window.frameElement) window.frameElement.style.height = document.documentElement.getBoundingClientRect().height + "px";
+  } catch (e) {}
+}
+function show(data) {
+  var now = parisNow();
+  document.getElementById("now").textContent = captionText(now, data ? data.generated : "");
+  document.getElementById("app").innerHTML = data ? render(data, now)
+    : '<div class="info">Temporarily unavailable. Please try again in a few minutes.</div>';
+  fitFrame();
+}
 if (typeof document !== "undefined") {
-  fetch("status.json?" + Date.now(), {cache: "no-store"}).then(function (r) {
-    if (!r.ok) throw new Error(r.status); return r.json();
-  }).then(function (data) {
-    var now = parisNow();
-    document.getElementById("now").textContent = captionText(now, data.generated);
-    document.getElementById("app").innerHTML = render(data, now);
-  }).catch(function () {
-    document.getElementById("now").textContent = captionText(parisNow(), "");
-    document.getElementById("app").innerHTML = '<div class="info">Temporarily unavailable. Please try again in a few minutes.</div>';
-  });
+  if (typeof window.STATUS !== "undefined") {show(window.STATUS);}
+  else {
+    fetch("status.json?" + Date.now(), {cache: "no-store"}).then(function (r) {
+      if (!r.ok) throw new Error(r.status); return r.json();
+    }).then(show).catch(function () {show(null);});
+  }
+  window.addEventListener("load", fitFrame);
+  window.addEventListener("resize", fitFrame);
+  if (window.ResizeObserver) new ResizeObserver(fitFrame).observe(document.body);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFrame);
 }
 if (typeof module !== "undefined") {module.exports = {render: render, parisNow: parisNow, captionText: captionText};}
 </script>
