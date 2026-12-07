@@ -1,10 +1,26 @@
 {
- "generated": "2026-12-07 06:26",
+ "generated": "2026-12-07 07:07",
  "channels": [
   {
    "name": "Sheikh Nabil Al-Sharif",
    "youtube": "https://www.youtube.com/@NabilAlSharif",
    "sheet_id": "1NlSvGkloMO6tZfQU7ivH0kA9ZhQp_eEPKOoZXWuQ_O4",
+   "statut": "OK — 1 ajoutée(s)",
+   "actif": true,
+   "maintenant": false,
+   "frequence": "quotidienne",
+   "heure": "06:00",
+   "jours": "",
+   "n_heures": "24",
+   "derniere": "2026-12-07 07:07",
+   "prochaine": "2026-12-08 06:00",
+   "recente": "2026-12-06",
+   "total": "4074"
+  },
+  {
+   "name": "Sheikh Tarik Lahham",
+   "youtube": "https://www.youtube.com/@DrTarikLahham",
+   "sheet_id": "1apkhU1S2kkICbFLdan4_5rpx2T_uUzJtBNw6wbcdQkk",
    "statut": "OK — 2 ajoutée(s)",
    "actif": true,
    "maintenant": false,
@@ -12,26 +28,10 @@
    "heure": "06:00",
    "jours": "",
    "n_heures": "24",
-   "derniere": "2026-12-06 07:09",
-   "prochaine": "2026-12-07 06:00",
-   "recente": "2026-12-05",
-   "total": "4073"
-  },
-  {
-   "name": "Sheikh Tarik Lahham",
-   "youtube": "https://www.youtube.com/@DrTarikLahham",
-   "sheet_id": "1apkhU1S2kkICbFLdan4_5rpx2T_uUzJtBNw6wbcdQkk",
-   "statut": "OK — 3 ajoutée(s)",
-   "actif": true,
-   "maintenant": false,
-   "frequence": "quotidienne",
-   "heure": "06:00",
-   "jours": "",
-   "n_heures": "24",
-   "derniere": "2026-12-06 07:18",
-   "prochaine": "2026-12-07 06:00",
-   "recente": "2026-12-06",
-   "total": "6465"
+   "derniere": "2026-12-07 07:07",
+   "prochaine": "2026-12-08 06:00",
+   "recente": "2026-12-07",
+   "total": "6467"
   }
  ]
 }
