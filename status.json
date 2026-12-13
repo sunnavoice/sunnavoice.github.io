@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13 03:43",
+ "generated": "2026-12-13 07:10",
  "channels": [
   {
    "name": "Sheikh Nabil Al-Sharif",
@@ -12,10 +12,10 @@
    "heure": "06:00",
    "jours": "",
    "n_heures": "24",
-   "derniere": "2026-12-12 06:39",
-   "prochaine": "2026-12-13 06:00",
-   "recente": "2026-12-11",
-   "total": "4081"
+   "derniere": "2026-12-13 07:08",
+   "prochaine": "2026-12-14 06:00",
+   "recente": "2026-12-12",
+   "total": "4082"
   },
   {
    "name": "Sheikh Tarik Lahham",
@@ -28,10 +28,10 @@
    "heure": "06:00",
    "jours": "",
    "n_heures": "24",
-   "derniere": "2026-12-12 06:40",
-   "prochaine": "2026-12-13 06:00",
-   "recente": "2026-12-11",
-   "total": "6478"
+   "derniere": "2026-12-13 07:10",
+   "prochaine": "2026-12-14 06:00",
+   "recente": "2026-12-13",
+   "total": "6480"
   }
  ]
 }
