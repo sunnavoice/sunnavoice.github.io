@@ -1,19 +1,19 @@
 {
- "generated": "2026-12-17 06:26",
+ "generated": "2026-12-17 06:39",
  "channels": [
   {
    "name": "Sheikh Nabil Al-Sharif",
    "youtube": "https://www.youtube.com/@NabilAlSharif",
    "sheet_id": "1NlSvGkloMO6tZfQU7ivH0kA9ZhQp_eEPKOoZXWuQ_O4",
-   "statut": "OK — 2 ajoutée(s)",
+   "statut": "OK — à jour",
    "actif": true,
    "maintenant": false,
    "frequence": "quotidienne",
    "heure": "06:00",
    "jours": "",
    "n_heures": "24",
-   "derniere": "2026-12-16 06:40",
-   "prochaine": "2026-12-17 06:00",
+   "derniere": "2026-12-17 06:27",
+   "prochaine": "2026-12-18 06:00",
    "recente": "2026-12-16",
    "total": "4086"
   },
@@ -28,10 +28,10 @@
    "heure": "06:00",
    "jours": "",
    "n_heures": "24",
-   "derniere": "2026-12-16 06:41",
-   "prochaine": "2026-12-17 06:00",
-   "recente": "2026-12-15",
-   "total": "6486"
+   "derniere": "2026-12-17 06:39",
+   "prochaine": "2026-12-18 06:00",
+   "recente": "2026-12-16",
+   "total": "6488"
   }
  ]
 }
