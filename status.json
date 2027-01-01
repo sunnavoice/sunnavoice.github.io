@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01 17:57",
+ "generated": "2027-01-01 23:57",
  "channels": [
   {
    "name": "Sheikh Nabil Al-Sharif",
@@ -21,17 +21,17 @@
    "name": "Sheikh Tarik Lahham",
    "youtube": "https://www.youtube.com/@DrTarikLahham",
    "sheet_id": "1apkhU1S2kkICbFLdan4_5rpx2T_uUzJtBNw6wbcdQkk",
-   "statut": "Partiel — 35 restante(s)",
+   "statut": "Partiel — 18 restante(s)",
    "actif": true,
    "maintenant": false,
    "frequence": "quotidienne",
    "heure": "06:00",
    "jours": "",
    "n_heures": "24",
-   "derniere": "2027-01-01 17:57",
-   "prochaine": "2027-01-01 17:57",
-   "recente": "2026-12-17",
-   "total": "6491"
+   "derniere": "2027-01-01 23:57",
+   "prochaine": "2027-01-01 23:57",
+   "recente": "2026-12-26",
+   "total": "6509"
   }
  ]
 }
